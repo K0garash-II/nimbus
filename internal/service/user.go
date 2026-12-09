@@ -17,12 +17,12 @@ func (s *Service) Register(ctx context.Context, email, password string) (user.Us
 		return user.User{}, ErrInvalidEmail
 	}
 	
-	passwordValidated, err := validation.ValidatePassword(password)
+	err = validation.ValidatePassword(password)
 	if err != nil {
-		return user.User{}, ErrIncorrectPassword
+		return user.User{}, ErrInvalidPassword
 	}
 
-	passwordHash, err := auth.Hash(passwordValidated)
+	passwordHash, err := auth.Hash(password)
 	if err != nil {
 		return user.User{}, fmt.Errorf("hash password: %w", err)
 	}
