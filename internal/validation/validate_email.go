@@ -20,3 +20,5 @@ func ValidateEmail(email string) (string, error) {
 
 	return strings.ToLower(email), nil
 }
+
+

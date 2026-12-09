@@ -8,6 +8,7 @@ import (
 	"nimbus/internal/auth"
 	"nimbus/internal/storage"
 	"nimbus/internal/user"
+	"nimbus/internal/validation"
 )
 
 func (s *Service) Register(ctx context.Context, email, password string) (user.User, error) {
@@ -16,7 +17,12 @@ func (s *Service) Register(ctx context.Context, email, password string) (user.Us
 		return user.User{}, fmt.Errorf("hash password: %w", err)
 	}
 
-	u, err := s.store.Register(ctx, email, passwordHash)
+	emailValidated, err := validation.ValidateEmail(email)
+	if err != nil {
+		return user.User{}, ErrInvalidEmail
+	}
+
+	u, err := s.store.Register(ctx, emailValidated, passwordHash)
 
 	if errors.Is(err, storage.ErrEmailAlreadyExists) {
 		return user.User{}, ErrEmailAlreadyExists
@@ -28,3 +34,4 @@ func (s *Service) Register(ctx context.Context, email, password string) (user.Us
 
 	return u, nil
 }
+
